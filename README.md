@@ -28,6 +28,15 @@ The card uses German when Home Assistant is set to German and English otherwise.
 - Home Assistant with the UniFi integration and/or UniFi Network+.
 - A current Home Assistant version (the editor uses the `object` selector with `fields`).
 
+### Installation
+
+1. Open the card in the Marketplace and install it:
+
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-unifi-card&category=plugin)
+
+   Without the button: go to Settings → Marketplace and search for "UniFi Card". Before Home Assistant 2026.11 the same button opens HACS.
+2. Reload the browser. The Marketplace adds the dashboard resource itself. If you manage resources in YAML, add the line shown in the install dialog.
+
 ### Quick start
 
 Add a card and choose "UniFi Network Card". Without further settings it shows all UniFi devices.
@@ -81,6 +90,15 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Son
 
 - Home Assistant mit der UniFi-Integration und/oder UniFi Network+.
 - Eine aktuelle Home-Assistant-Version (der Editor nutzt den `object`-Selektor mit `fields`).
+
+### Installation
+
+1. Karte im Marketplace öffnen und installieren:
+
+   [![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-unifi-card&category=plugin)
+
+   Ohne Button: Einstellungen → Marketplace, nach „UniFi Card“ suchen. Vor Home Assistant 2026.11 führt derselbe Button zu HACS.
+2. Browser neu laden. Die Dashboard-Ressource trägt der Marketplace selbst ein. Wer Ressourcen in YAML pflegt, ergänzt die Zeile aus dem Installationsdialog.
 
 ### Schnellstart
 
