@@ -1,2 +1,2 @@
 # Nur Browser-Tests und Vorschau; keine HACS-Laufzeitabhängigkeit.
-playwright==1.65.2
+playwright==1.65.3
