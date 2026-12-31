@@ -323,6 +323,21 @@ async () => {
     tile(d, 'gw').click();
     check('Entfernen und Wiedereinhängen: Bedienung funktioniert weiter', !!q(d, '.dlg'));
   }
+  // Sprachen: nichts ragt aus der Karte, Fenster und Kennzeichen sind vollständig lesbar
+  for (const language of ['de', 'en', 'es', 'fr', 'it', 'pt', 'uk']) for (const width of [320, 390, 800]) {
+    const card = window.fixture({width, language}).card || window.fixture({width, language}), root = card.shadowRoot, bad = [];
+    await new Promise((r) => setTimeout(r, 60));
+    const look = () => {
+      const c = root.querySelector('ha-card').getBoundingClientRect();
+      bad.push(...[...root.querySelectorAll('.pill, .ph, .legend span, .pn, .pv, .dlg button, .dlg dt, .dlg dd')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > c.right + 1 || r.left < c.left - 1 || (e.clientWidth && e.scrollWidth > e.clientWidth + 1); }).map((e) => e.textContent.trim()));
+    };
+    look();
+    root.querySelector('.tile[data-id="sw"]').click(); look();
+    root.querySelector('[data-act="dev-restart"]').click(); look();
+    root.querySelector('[data-act="cancel"]').click();
+    root.querySelector('.link.act').click(); look();
+    results.push({name: `${language}, ${width} px: Texte passen` + (bad.length ? ': ' + [...new Set(bad)].join(' | ') : ''), pass: bad.length === 0});
+  }
   return results;
 }
 """

@@ -304,6 +304,10 @@ class UnifiNetworkCard extends HTMLElement {
     this._devices = resolveParents([...base, ...external], this._config.auto_parent !== false);
   }
 
+  _tk(id) {
+    return this._hass.entities?.[id]?.translation_key;
+  }
+
   _status(d) {
     const st = this._hass.states;
     if (d.external) {
@@ -314,9 +318,12 @@ class UnifiNetworkCard extends HTMLElement {
     }
     const states = d.entityIds.map((id) => st[id]).filter(Boolean);
     const tracker = states.find((s) => s.entity_id.startsWith("device_tracker."));
+    // Ohne Tracker (in Home Assistant deaktiviert) zählt der Statussensor: Die übrigen Sensoren behalten bei einem
+    // getrennten Gerät ihren letzten Wert
+    const own = states.find((s) => this._tk(s.entity_id) === "device_state");
     const online = tracker
       ? tracker.state === "home"
-      : states.some((s) => !["unavailable", "unknown"].includes(s.state));
+      : own && own.state === "disconnected" ? false : states.some((s) => !["unavailable", "unknown"].includes(s.state));
     const update = states.some((s) => s.entity_id.startsWith("update.") && s.state === "on");
     return { online, update };
   }
@@ -349,9 +356,11 @@ class UnifiNetworkCard extends HTMLElement {
     const own = d.cfg?.restart_entity;
     if (own) return st[own] ? own : null;
     if (d.external) return null;
+    // Die Tasten zum Aus- und Einschalten eines Ports haben dieselbe Geräteklasse, starten aber nicht das Gerät neu
+    const cycle = (id) => ["port_power_cycle", "power_cycle_port"].includes(this._tk(id)) || /power[\s_-]*cycle|stromzyklus/i.test(id);
     const s = d.entityIds
       .map((id) => st[id])
-      .filter(Boolean)
+      .filter((x) => x && !cycle(x.entity_id))
       .find((x) => x.entity_id.startsWith("button.") && (x.attributes?.device_class === "restart" || /restart|neustart/i.test(x.entity_id)));
     return s ? s.entity_id : null;
   }

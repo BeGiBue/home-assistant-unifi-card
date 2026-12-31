@@ -21,7 +21,7 @@ Home Assistant card that shows your UniFi network as a topology: gateway → swi
 - Internet throughput and ping with history
 - Adapts to the width: tree, compact tiles or list. Follows your theme. Visual editor
 
-The card uses German when Home Assistant is set to German and English otherwise.
+The card follows the language of Home Assistant: English, French, German, Italian, Portuguese, Spanish and Ukrainian. All other languages show English.
 
 ### Requirements
 
@@ -84,7 +84,7 @@ Home-Assistant-Karte, die dein UniFi-Netzwerk als Topologie zeigt: Gateway → S
 - Internet-Durchsatz und Ping mit Verlauf
 - Passt sich der Breite an: Baum, kompakte Kacheln oder Liste. Folgt dem Theme. Grafischer Editor
 
-Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Sonst erscheint sie auf Englisch.
+Die Karte folgt der Sprache von Home Assistant: Deutsch, Englisch, Französisch, Italienisch, Portugiesisch, Spanisch und Ukrainisch. Bei allen anderen Sprachen erscheint sie auf Englisch.
 
 ### Voraussetzungen
 

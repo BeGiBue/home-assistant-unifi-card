@@ -671,3 +671,42 @@ test("Dichte-Automatik kippt bei wenigen Pixeln Breitenänderung nicht zwischen 
   assert.equal(at(300), "list");
   assert.equal(at(1000), "normal", "auch aus der Liste direkt zurück");
 });
+
+test("Neustart meint das Gerät, nie das Aus- und Einschalten eines Ports", () => {
+  const cycle = { ...ent("button.sw_port_3_neustart_strom", "sw"), translation_key: "port_power_cycle" };
+  const cycleState = state("unknown", { device_class: "restart" });
+  const restartOf = (withRestart) => {
+    const card = new Card();
+    card.setConfig({});
+    card.hass = {
+      ...hass,
+      entities: { [cycle.entity_id]: cycle, ...(withRestart ? { "button.sw_neu": ent("button.sw_neu", "sw") } : { "device_tracker.sw": ent("device_tracker.sw", "sw") }) },
+      states: withIds({ [cycle.entity_id]: cycleState, "button.sw_neu": state("unknown", { device_class: "restart" }), "device_tracker.sw": state("home") }),
+    };
+    return card._model().items.find((d) => d.id === "sw").restart;
+  };
+  assert.equal(restartOf(true), "button.sw_neu");
+  assert.equal(restartOf(false), null);
+});
+
+test("Ohne Tracker entscheidet der Statussensor über online/offline", () => {
+  const online = (value, tracker) => {
+    const card = new Card();
+    card.setConfig({});
+    card.hass = {
+      ...hass,
+      entities: {
+        "sensor.sw_status": { ...ent("sensor.sw_status", "sw"), translation_key: "device_state" },
+        "sensor.sw_cpu": ent("sensor.sw_cpu", "sw"),
+        ...(tracker ? { "device_tracker.sw": ent("device_tracker.sw", "sw") } : {}),
+      },
+      states: withIds({ "sensor.sw_status": state(value), "sensor.sw_cpu": state("12"), ...(tracker ? { "device_tracker.sw": state(tracker) } : {}) }),
+    };
+    return card._model().items.find((d) => d.id === "sw").online;
+  };
+  assert.equal(online("disconnected"), false);
+  assert.equal(online("connected"), true);
+  assert.equal(online("provisioning"), true);
+  assert.equal(online("disconnected", "home"), true);
+  assert.equal(online("connected", "not_home"), false);
+});

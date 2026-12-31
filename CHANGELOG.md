@@ -2,6 +2,12 @@
 
 Alle sichtbaren Änderungen an der UniFi Card. Neueste Version oben.
 
+## 1.4.0 – 2026-12-31
+
+- Fixed: "Restart" always means the device itself. If its restart button was disabled in Home Assistant, the card could briefly cut the power of a single port instead. / Behoben: „Neustart“ meint immer das Gerät selbst. War dessen Neustart-Taste in Home Assistant deaktiviert, konnte die Karte stattdessen einem einzelnen Port kurz den Strom nehmen.
+- Fixed: a disconnected device is shown as offline even if its device tracker is disabled in Home Assistant. / Behoben: Ein getrenntes Gerät erscheint auch dann als offline, wenn seine Anwesenheitserkennung in Home Assistant deaktiviert ist.
+- New: French, Italian, Portuguese, Spanish and Ukrainian. / Neu: Französisch, Italienisch, Portugiesisch, Spanisch und Ukrainisch.
+
 ## 1.3.1 – 2026-11-20
 
 - Maintenance: test and build tools updated, no functional changes. / Wartung: Test- und Build-Werkzeuge aktualisiert, keine Änderungen an der Funktion.
