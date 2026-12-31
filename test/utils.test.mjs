@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { STRINGS, localize } from "../src/localize.js";
 import {
   typeOf,
   toMbit,
@@ -487,4 +488,53 @@ test("resolveParents akzeptiert nur tatsächlich vorhandene Eltern-IDs", () => {
     const devices = [{ id: "ap", name: "AP", type: "ap", cfgParent, viaParent: null }];
     assert.equal(resolveParents(devices, false)[0].parent, null);
   }
+});
+
+test("Texte: alle Sprachen vollständig, Platzhalter erhalten", () => {
+  assert.deepEqual(Object.keys(STRINGS).sort(), ["de", "en", "es", "fr", "it", "pt", "uk"]);
+  const keys = Object.keys(STRINGS.en).sort();
+  const slots = (v) => (v.match(/\{(name|n)\}/g) || []).join();
+  Object.entries(STRINGS).forEach(([lang, texts]) => {
+    assert.deepEqual(Object.keys(texts).sort(), keys, lang);
+    keys.forEach((k) => {
+      assert.ok(texts[k].trim(), `${lang}.${k}`);
+      assert.equal(slots(texts[k]), slots(STRINGS.en[k]), `${lang}.${k}`);
+    });
+  });
+});
+
+test("Texte: regionale Varianten nutzen die Grundsprache, andere Englisch", () => {
+  const title = (language) => localize({ locale: { language } })("title");
+  assert.equal(title("pt-BR"), STRINGS.pt.title);
+  assert.equal(title("es-419"), STRINGS.es.title);
+  assert.equal(title("nl"), STRINGS.en.title);
+  assert.equal(title("constructor"), STRINGS.en.title);
+});
+
+test("formatDuration in weiteren Sprachen", () => {
+  const t = 3 * 86400 + 4 * 3600 + 12 * 60;
+  assert.equal(formatDuration(t, "fr"), "3 j 4 h 12 min");
+  assert.equal(formatDuration(t, "uk"), "3 д 4 год 12 хв");
+  assert.equal(formatDuration(t, "nl"), "3d 4h 12m");
+});
+
+test("findPortEntity: translation_key zählt, der Name der Messung darf übersetzt sein", () => {
+  const list = [
+    { entity_id: "sensor.sw_port_5_puissance", attributes: { friendly_name: "Switch Port 5 Puissance", device_class: "power" } },
+    { entity_id: "button.sw_port_5_reinicio", attributes: { friendly_name: "Switch Port 5 Reinicio de alimentación", device_class: "restart" } },
+  ];
+  const entities = { [list[0].entity_id]: { translation_key: "port_poe_power" }, [list[1].entity_id]: { translation_key: "port_power_cycle" } };
+  assert.equal(findPortEntity(list, 5, "poe", { entities }), list[0]);
+  assert.equal(findPortEntity(list, 5, "cycle", { entities }), list[1]);
+  assert.equal(findPortEntity(list, 5, "rx", { entities }), undefined);
+});
+
+test("RX/TX und Latenz der UniFi-Integration mit übersetzten Namen", () => {
+  const sensor = (id, name) => ({ entity_id: id, attributes: { friendly_name: name, device_class: "data_rate" } });
+  const list = [sensor("sensor.sw_port_5_a", "Switch Port 5 Réception"), sensor("sensor.sw_port_5_b", "Switch Port 5 Émission")];
+  const entities = { [list[0].entity_id]: { translation_key: "port_bandwidth_rx" }, [list[1].entity_id]: { translation_key: "port_bandwidth_tx" } };
+  assert.equal(findPortEntity(list, 5, "rx", { entities }), list[0]);
+  assert.equal(findPortEntity(list, 5, "tx", { entities }), list[1]);
+  const id = "sensor.gw_latence_cloudflare_wan";
+  assert.deepEqual(detectLatency([{ name: "Gateway", entityIds: [id] }], { [id]: { entity_id: id, attributes: {} } }).map((x) => x.entity), [id]);
 });

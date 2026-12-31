@@ -131,7 +131,8 @@ export function findPortEntity(states, port, kind, opts = {}) {
     if (tk && tk !== kind) return false;
     if (opts.entities?.[s.entity_id]?.translation_key === "port_poe_standard") return false;
     const name = `${s.attributes?.friendly_name || ""} ${s.entity_id}`;
-    if (!portRe.test(name) || !kindRe.test(name)) return false;
+    // Mit passendem translation_key zählt der Name der Messung nicht: Er hängt von der Sprache ab
+    if (!portRe.test(name) || (tk !== kind && !kindRe.test(name))) return false;
     // Ohne translation_key: Text-Sensor "PoE Standard" (z. B. 802.3at) nicht für die Leistung verwenden
     if (kind === "poe" && /poe[\s_-]*(standard|norm)/i.test(name)) return false;
     const dc = s.attributes?.device_class;
@@ -146,6 +147,11 @@ const PORT_TK = {
   port_upload: "tx",
   port_poe_switch: "poe_switch",
   power_cycle_port: "cycle",
+  // Schlüssel der UniFi-Integration von Home Assistant
+  port_bandwidth_rx: "rx",
+  port_bandwidth_tx: "tx",
+  poe_port_control: "poe_switch",
+  port_power_cycle: "cycle",
 };
 const PORT_SUFFIX = [
   ["sensor", "link", /\s*(link[\s-]*speed|verbindungsgeschwindigkeit)$/i],
@@ -509,15 +515,18 @@ export function sparkline(values, w = 100, h = 30, pad = 2) {
 export function formatDuration(seconds, lang = "en") {
   const s = Math.max(0, Math.floor(Number(seconds)));
   if (!Number.isFinite(s)) return "–";
-  const u = String(lang).startsWith("de") ? { d: "T", h: "Std", m: "Min" } : { d: "d", h: "h", m: "m" };
+  const key = String(lang).toLowerCase().split(/[-_]/)[0];
+  const units = { de: ["T", "Std", "Min"], es: ["d", "h", "min"], fr: ["j", "h", "min"], it: ["g", "h", "min"], pt: ["d", "h", "min"], uk: ["д", "год", "хв"] };
+  const own = Object.hasOwn(units, key);
+  const [ud, uh, um] = own ? units[key] : ["d", "h", "m"];
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  const sep = String(lang).startsWith("de") ? " " : "";
+  const sep = own ? " " : "";
   const parts = [];
-  if (d) parts.push(`${d}${sep}${u.d}`);
-  if (d || h) parts.push(`${h}${sep}${u.h}`);
-  parts.push(`${m}${sep}${u.m}`);
+  if (d) parts.push(`${d}${sep}${ud}`);
+  if (d || h) parts.push(`${h}${sep}${uh}`);
+  parts.push(`${m}${sep}${um}`);
   return parts.join(" ");
 }
 
@@ -540,12 +549,12 @@ export function detectLatency(devs, states) {
   const defs = [];
   (devs || []).forEach((d) =>
     (d.entityIds || []).forEach((id) => {
-      if (id.startsWith("sensor.") && /laten(cy|z)/i.test(id) && states[id]) defs.push({ entity: id, dev: d.name });
+      if (id.startsWith("sensor.") && /laten(c|z)/i.test(id) && states[id]) defs.push({ entity: id, dev: d.name });
     })
   );
   Object.values(states || {}).forEach((s) => {
     const id = s.entity_id;
-    if (id.startsWith("sensor.") && /wan.*laten(cy|z)/i.test(id) && !defs.some((x) => x.entity === id)) defs.push({ entity: id, global: true });
+    if (id.startsWith("sensor.") && /wan.*laten(c|z)/i.test(id) && !defs.some((x) => x.entity === id)) defs.push({ entity: id, global: true });
   });
   return defs;
 }
@@ -574,7 +583,7 @@ export function detectWan(states) {
         return (
           /wan/i.test(txt) &&
           re.test(txt) &&
-          !/speed_?test|usage|total|volume|laten(cy|z)|availab|verf[uü]gbar|paketverlust|packet|abbr|drops|monat/i.test(txt) &&
+          !/speed_?test|usage|total|volume|laten(c|z)|availab|verf[uü]gbar|paketverlust|packet|abbr|drops|monat/i.test(txt) &&
           !/wan_?[2-9]/i.test(s.entity_id)
         );
       })

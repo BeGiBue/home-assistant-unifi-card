@@ -21,7 +21,7 @@ Home Assistant card that shows your UniFi network as a topology: gateway → swi
 - Internet throughput and ping with history
 - Adapts to the width: tree, compact tiles or list. Follows your theme. Visual editor
 
-The card uses German when Home Assistant is set to German and English otherwise.
+The card follows the language of Home Assistant: English, French, German, Italian, Portuguese, Spanish and Ukrainian. All other languages show English.
 
 ### Requirements
 
@@ -52,7 +52,7 @@ To show values on the connections, the card needs the switch's port sensors (PoE
 3. with UniFi Network+: the detected port usage (see below)
 4. with `auto_parent: true` a rule of thumb: switches connect to the gateway and all other devices to the only switch. With several switches they connect to the gateway until you assign the right switch with `parent`.
 
-**Port (for PoE and data values).** A connection's values come from the port sensors of the upstream device. The port is set in `devices[].switch_port` or detected automatically with UniFi Network+. The card finds the sensors by name ("Port 5 PoE Power", "… Download", "… RX"). If the names don't match, set `poe_entity`, `down_entity` and `up_entity` on the device directly. A port sensor measures from the switch's point of view: data received on the port is the upload of the connected device. The card converts this. If the arrows are still reversed for you, set `swap_port_direction: true`.
+**Port (for PoE and data values).** A connection's values come from the port sensors of the upstream device. The port is set in `devices[].switch_port` or detected automatically with UniFi Network+. The card finds the sensors by their type or by name ("Port 5 PoE Power", "… Download", "… RX"). If the names don't match, set `poe_entity`, `down_entity` and `up_entity` on the device directly. A port sensor measures from the switch's point of view: data received on the port is the upload of the connected device. The card converts this. If the arrows are still reversed for you, set `swap_port_direction: true`.
 
 **With UniFi Network+.** The card reads devices from the core integration and from Network+, even when both run in parallel. Devices with the same name are merged. Network+ adds:
 
@@ -84,7 +84,7 @@ Home-Assistant-Karte, die dein UniFi-Netzwerk als Topologie zeigt: Gateway → S
 - Internet-Durchsatz und Ping mit Verlauf
 - Passt sich der Breite an: Baum, kompakte Kacheln oder Liste. Folgt dem Theme. Grafischer Editor
 
-Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Sonst erscheint sie auf Englisch.
+Die Karte folgt der Sprache von Home Assistant: Deutsch, Englisch, Französisch, Italienisch, Portugiesisch, Spanisch und Ukrainisch. Bei allen anderen Sprachen erscheint sie auf Englisch.
 
 ### Voraussetzungen
 
@@ -115,7 +115,7 @@ Damit an den Verbindungen Werte stehen, braucht die Karte die Port-Sensoren des 
 3. mit UniFi Network+: die erkannte Portbelegung (siehe unten)
 4. bei `auto_parent: true` eine Faustregel: Switches hängen am Gateway und alle anderen Geräte am einzigen Switch. Gibt es mehrere Switches, hängen sie am Gateway, bis du per `parent` den richtigen Switch zuweist.
 
-**Port (für PoE- und Datenwerte).** Die Werte einer Verbindung kommen von den Port-Sensoren des übergeordneten Geräts. Welcher Port gemeint ist, steht in `devices[].switch_port` oder wird mit UniFi Network+ automatisch erkannt. Die Sensoren findet die Karte am Namen („Port 5 PoE Power“, „… Download“, „… RX“). Passen die Namen nicht, gibst du `poe_entity`, `down_entity` und `up_entity` am Gerät direkt an. Ein Port-Sensor misst aus Sicht des Switches: Empfang am Port ist der Upload des angeschlossenen Geräts. Die Karte rechnet das um. Sind die Pfeile trotzdem vertauscht, setze `swap_port_direction: true`.
+**Port (für PoE- und Datenwerte).** Die Werte einer Verbindung kommen von den Port-Sensoren des übergeordneten Geräts. Welcher Port gemeint ist, steht in `devices[].switch_port` oder wird mit UniFi Network+ automatisch erkannt. Die Sensoren findet die Karte an ihrer Art oder am Namen („Port 5 PoE Power“, „… Download“, „… RX“). Passen die Namen nicht, gibst du `poe_entity`, `down_entity` und `up_entity` am Gerät direkt an. Ein Port-Sensor misst aus Sicht des Switches: Empfang am Port ist der Upload des angeschlossenen Geräts. Die Karte rechnet das um. Sind die Pfeile trotzdem vertauscht, setze `swap_port_direction: true`.
 
 **Mit UniFi Network+.** Die Karte liest Geräte aus der Core-Integration und aus Network+, auch wenn beide parallel laufen. Gleichnamige Geräte werden zusammengeführt. Network+ bringt diese Erkennung mit:
 
