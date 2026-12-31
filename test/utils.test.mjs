@@ -528,3 +528,13 @@ test("findPortEntity: translation_key zählt, der Name der Messung darf überset
   assert.equal(findPortEntity(list, 5, "cycle", { entities }), list[1]);
   assert.equal(findPortEntity(list, 5, "rx", { entities }), undefined);
 });
+
+test("RX/TX und Latenz der UniFi-Integration mit übersetzten Namen", () => {
+  const sensor = (id, name) => ({ entity_id: id, attributes: { friendly_name: name, device_class: "data_rate" } });
+  const list = [sensor("sensor.sw_port_5_a", "Switch Port 5 Réception"), sensor("sensor.sw_port_5_b", "Switch Port 5 Émission")];
+  const entities = { [list[0].entity_id]: { translation_key: "port_bandwidth_rx" }, [list[1].entity_id]: { translation_key: "port_bandwidth_tx" } };
+  assert.equal(findPortEntity(list, 5, "rx", { entities }), list[0]);
+  assert.equal(findPortEntity(list, 5, "tx", { entities }), list[1]);
+  const id = "sensor.gw_latence_cloudflare_wan";
+  assert.deepEqual(detectLatency([{ name: "Gateway", entityIds: [id] }], { [id]: { entity_id: id, attributes: {} } }).map((x) => x.entity), [id]);
+});
